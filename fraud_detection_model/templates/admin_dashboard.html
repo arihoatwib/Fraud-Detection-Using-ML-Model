@@ -5,6 +5,8 @@
     <title>Admin Dashboard</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles_2.css') }}">
+    <script src="{{ url_for('static', filename='js/image_pic.js') }}" defer></script>
     <style>
         body {
             font-family: 'Roboto', 'Arial', sans-serif;
@@ -96,30 +98,10 @@
     </style>
 </head>
 <body>
-    <div class="user-profile">
-        <div class="dropdown">
-            <div class="profile-circle" id="profileCircle" aria-expanded="false">
-                {% if profile_pic %}
-                    <img src="{{ url_for('static', filename='profile_pics/' + profile_pic) }}" class="profile-pic rounded-circle" alt="Profile Picture">
-                {% else %}
-                    <span class="user-initials">{{ user_initials }}</span>
-                {% endif %}
-            </div>
-            <ul class="dropdown-menu" aria-labelledby="profileCircle">
-                <li class="dropdown-item text-center"><strong>{{ user_name }}</strong></li>
-                <li>
-                    <form method="POST" action="{{ url_for('upload_profile_pic') }}" enctype="multipart/form-data" class="p-3">
-                        <input type="file" name="profile_pic" class="form-control mb-3">
-                        <button type="submit" class="btn btn-primary w-100">Upload</button>
-                    </form>
-                </li>
-                <li><a class="dropdown-item text-center" href="{{ url_for('logout') }}">Logout</a></li>
-            </ul>
-        </div>
-    </div>
-
+    
     <nav class="navbar navbar-expand-lg navbar-dark">
-        <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}" style="color:#740574;font-family: 'Roboto' Times New Roman, sans-serif;">Admin Dashboard</a>
+        <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}" style="color:#740574;font-family: 'Roboto' Times New Roman, sans-serif;">
+            <img src="{{ url_for('static', filename='images/Tech.jpg') }}" alt="Company Logo" style="height: 30px; margin-right: 20px;">Admin Dashboard</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -164,6 +146,35 @@
             </ul>
         </div>
     </nav>
+
+      <!-- User profile dropdown -->
+    <div class="user-profile">
+        <div class="dropdown">
+        <div class="profile-circle" id="profileCircle" aria-expanded="false">
+            {% if profile_pic %}
+            <img src="{{ url_for('static', filename='profile_pics/' + profile_pic) }}" class="profile-pic rounded-circle" alt="Profile Picture">
+            {% else %}
+            <span class="user-initials">{{ user_initials }}</span>
+            {% endif %}
+        </div>
+        <ul class="dropdown-menu" aria-labelledby="profileCircle">
+            <li class="dropdown-item text-center"><strong>{{ user_name }}</strong></li>
+            <li>
+                <form method="POST" action="{{ url_for('upload_profile_pic', next=request.url) }}" enctype="multipart/form-data" class="p-3">
+                    <input type="file" name="profile_pic" class="form-control mb-3">
+                    <button type="submit" class="btn btn-primary w-100">Upload</button>
+                </form>
+            </li>
+            <li>
+            <a class="dropdown-item text-center" href="{{ url_for('home_page') }}">Home</a>
+            </li>
+            <li>
+            <a class="dropdown-item text-center" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            </li>
+            <li><a class="dropdown-item text-center" href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+        </div>
+    </div>
 
     <div class="alert-section">
         <div class="alert-text">No fraud payment detected!!</div>

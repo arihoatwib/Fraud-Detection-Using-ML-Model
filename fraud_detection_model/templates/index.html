@@ -30,7 +30,7 @@
     <ul class="dropdown-menu" aria-labelledby="profileCircle">
       <li class="dropdown-item text-center"><strong>{{ user_name }}</strong></li>
       <li>
-        <form method="POST" action="{{ url_for('upload_profile_pic') }}" enctype="multipart/form-data" class="p-3">
+        <form method="POST" action="{{ url_for('upload_profile_pic', next=request.url) }}" enctype="multipart/form-data" class="p-3">
           <input type="file" name="profile_pic" class="form-control mb-3">
           <button type="submit" class="btn btn-primary w-100">Upload</button>
         </form>
@@ -49,50 +49,50 @@
   <div class="container user_input_container mt-5">
     <div class="card">
       <div class="card-header text-center">
-        <h1>Online Payment Fraud Detection ML Model</h1>
+        <h1 style="font-family: 'Roboto', Times New Roman, sans-serif;">Online Payment Fraud Detection ML Model</h1>
       </div>
-      <div class="card-body">
+      <div class="card-body" style="font-family: 'Roboto', Times New Roman, sans-serif;">
         <form action="{{ url_for('prediction') }}" method="post" class="needs-validation" novalidate>
           <div class="mb-3">
-            <label for="type" class="form-label">Type Value 
+            <label for="type" class="form-label" style="font-family: 'Roboto', Times New Roman, sans-serif;">Type Value 
               <i class="bi bi-info-circle" data-toggle="tooltip" data-placement="top" title="Select the type of transaction."></i>
             </label>
             <select class="form-select" name="type" id="type" required>
-              <option value="" disabled selected>Select transaction type</option>
+              <option value="" disabled selected style="font-family: 'Roboto', Times New Roman, sans-serif;">Select transaction type</option>
               <option value="1">CASH-IN</option>
               <option value="2">CASH-OUT</option>
               <option value="3">DEBIT</option>
               <option value="4">PAYMENT</option>
               <option value="5">TRANSFER</option>
             </select>
-            <div class="invalid-feedback">Please select a transaction type.</div>
+            <div class="invalid-feedback" style="font-family: 'Roboto', Times New Roman, sans-serif;">Please select a transaction type.</div>
           </div>
           
           <div class="mb-3">
-            <label for="amount" class="form-label">Amount 
+            <label for="amount" class="form-label" style="font-family: 'Roboto', Times New Roman, sans-serif;">Amount 
               <i class="bi bi-info-circle" data-toggle="tooltip" data-placement="top" title="Enter the transaction amount in local currency."></i>
             </label>
             <input type="number" class="form-control" name="amount" id="amount" placeholder="Enter amount" step="0.01" required>
-            <div class="invalid-feedback">Please enter the transaction amount.</div>
+            <div class="invalid-feedback" style="font-family: 'Roboto', Times New Roman, sans-serif;">Please enter the transaction amount.</div>
           </div>
           
           <div class="mb-3">
-            <label for="oldbalanceOrg" class="form-label">Old Balance 
+            <label for="oldbalanceOrg" class="form-label" style="font-family: 'Roboto', Times New Roman, sans-serif;">Old Balance 
               <i class="bi bi-info-circle" data-toggle="tooltip" data-placement="top" title="Enter the initial balance before the transaction."></i>
             </label>
             <input type="number" class="form-control" name="oldbalanceOrg" id="oldbalanceOrg" placeholder="Old balance" step="0.01" required>
-            <div class="invalid-feedback">Please enter the old balance.</div>
+            <div class="invalid-feedback" style="font-family: 'Roboto', Times New Roman, sans-serif;">Please enter the old balance.</div>
           </div>
           
           <div class="mb-3">
-            <label for="newbalanceOrig" class="form-label">New Balance 
+            <label for="newbalanceOrig" class="form-label" style="font-family: 'Roboto', Times New Roman, sans-serif;">New Balance 
               <i class="bi bi-info-circle" data-toggle="tooltip" data-placement="top" title="Enter the new balance after the transaction."></i>
             </label>
             <input type="number" class="form-control" name="newbalanceOrig" id="newbalanceOrig" placeholder="New balance" step="0.01" required>
-            <div class="invalid-feedback">Please enter the new balance.</div>
+            <div class="invalid-feedback" style="font-family: 'Roboto', Times New Roman, sans-serif;">Please enter the new balance.</div>
           </div>
         
-          <button type="submit" class="btn btn-primary w-100">Predict</button>
+          <button type="submit" class="btn btn-primary w-100" style="font-family: 'Roboto', Times New Roman, sans-serif;">Predict</button>
         </form>        
       </div>
     </div>
@@ -118,9 +118,9 @@
     </form>
     <hr>
     <div class="button-container">
-        <button id="predictButton" class="btn btn-success mb-3">Predict</button>
-        <button id="viewReportButton" class="btn btn-warning mb-3">View Report</button>
-        <button id="loadMoreButton" class="btn btn-secondary mb-3">Load More</button>
+        <button id="predictButton" class="btn btn-success mb-3" style="font-family: 'Roboto', Times New Roman, sans-serif;">Predict</button>
+        <button id="viewReportButton" class="btn btn-warning mb-3" style="font-family: 'Roboto', Times New Roman, sans-serif;">View Report</button>
+        <button id="loadMoreButton" class="btn btn-secondary mb-3" style="font-family: 'Roboto', Times New Roman, sans-serif;">Load More</button>
     </div>
     <table class="table table-bordered">
       <thead>
@@ -263,12 +263,10 @@
 </script>
 
   <!-- JavaScript code for toggling dropdown menu -->
-  <script src="https://code.jquery.com/jquery-3.5.1.min.js" 
-  integrity="sha384-ZvpUoO/+PsdN6l9cz6i5iZmQ3LmTV30Vn0O6/D62ku1RVtmXx4kO2vNx5PEbq6J8" 
-  crossorigin="anonymous"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js" 
-  integrity="sha384-pzjw8f+ua7Kw1TtlQjQ7RHRb7NR1KK6dG3AvD6/D62ku1RVtmXx4kO2vNx5PEbq6J8" 
-  crossorigin="anonymous"></script>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"
+  integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"
+  integrity="sha384-LtrjvnR4Twt/qOuYxE721u19sVFLVSA4hf/rRt6PrZTmiPltdZcI7q7PXQBYTKyf" crossorigin="anonymous"></script>
 
   <script>
     (function () {

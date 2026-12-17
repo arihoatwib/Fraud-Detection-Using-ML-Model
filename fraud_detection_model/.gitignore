@@ -1,0 +1,28 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+GitHub_Token.txt
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Development folders
+.jupyter/
+.vscode/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Local databases and private uploads
+fraud_detection_model/users.db
+fraud_detection_model/uploads/
+fraud_detection_model/static/profile_pics/

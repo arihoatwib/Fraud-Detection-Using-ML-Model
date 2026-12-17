@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <title>RoyalTech Company (U) LTD</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles_2.css') }}">
+    <script src="{{ url_for('static', filename='js/image_pic.js') }}" defer></script>
     <style>
         body {
-            font-family: 'Roboto', Arial, sans-serif;
-            background: url("{{ url_for('static', filename='images/image_8.jpg') }}") no-repeat center center fixed;
-            background-size: cover;
-            color: #333;
+        font-family: 'Roboto', Arial, sans-serif;
+        background: url("{{ url_for('static', filename='images/image_8.jpg') }}") no-repeat center center fixed;
+        background-size: cover;
+        color: #333;
         }
         .container {
             max-width: 1200px;
@@ -23,6 +25,7 @@
             flex-wrap: wrap;
             justify-content: space-between;
         }
+
         /* Individual service box */
         .service {
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
@@ -63,6 +66,7 @@
             background-color: #0056b3;
             border-color: #0056b3;
         }
+
         /* Custom Navbar Styles */
         .navbar-custom {
             background-color: #007bff; /* Blue background color */
@@ -104,7 +108,10 @@
 <body>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
-        <a class="navbar-brand" href="#" style="font-family: Roboto, sans-serif; font-weight: bold; color: purple;">RoyalTech Company (U) LTD</a>
+        <a class="navbar-brand" href="#" style="font-family: Roboto, sans-serif; font-weight: bold; color: purple;">
+            <img src="{{ url_for('static', filename='images/Tech.jpg') }}" alt="Company Logo" style="height: 40px; margin-right: 40px;">
+            RoyalTech Company (U) LTD
+        </a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -156,8 +163,39 @@
         </div>
     </nav>
 
+    <!-- User profile dropdown -->
+  <div class="user-profile">
+    <div class="dropdown">
+      <div class="profile-circle" id="profileCircle" aria-expanded="false">
+        {% if profile_pic %}
+          <img src="{{ url_for('static', filename='profile_pics/' + profile_pic) }}" class="profile-pic rounded-circle" alt="Profile Picture">
+        {% else %}
+          <span class="user-initials">{{ user_initials }}</span>
+        {% endif %}
+      </div>
+      <ul class="dropdown-menu" aria-labelledby="profileCircle">
+        <li class="dropdown-item text-center"><strong>{{ user_name }}</strong></li>
+        <li>
+            <form method="POST" action="{{ url_for('upload_profile_pic', next=request.url) }}" enctype="multipart/form-data" class="p-3">
+                <input type="file" name="profile_pic" class="form-control mb-3">
+                <button type="submit" class="btn btn-primary w-100">Upload</button>
+              </form>
+        </li>
+        <li>
+          <a class="dropdown-item text-center" href="{{ url_for('home_page') }}">Home</a>
+        </li>
+        <li>
+          <a class="dropdown-item text-center" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+        </li>
+        <li><a class="dropdown-item text-center" href="{{ url_for('logout') }}">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+
 <div class="container">
-    <h1 class="center-text" style="font-family: Roboto, sans-serif; font-weight: bold; color:#aa0987">Welcome to RoyalTech Company (U) LTD</h1>
+    <h1 class="center-text" style="font-family: Roboto, sans-serif; font-weight: bold; color:#aa0987">
+        <img src="{{ url_for('static', filename='images/Tech.jpg') }}" alt="Company Logo" style="height: 40px; margin-right: 40px;">
+        Welcome to RoyalTech Company (U) LTD</h1>
     <p>Your leading partner in software development, data analytics, IT consultancy, and software sales.</p>
 
     <div class="service">
@@ -318,6 +356,46 @@
     
 </div>
 <input type="hidden" id="userLoggedIn" value="{{ 'true' if session.get('user_id') else 'false' }}">
+
+<!-- Footer Section -->
+<footer class="bg-dark text-white mt-5">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>About Us</h5>
+                <p>We are Your leading company in software development, data analytics, machine learning model developments, IT consultancy, and software sales.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Contact Information</h5>
+                <p>Address: 123 George Smith Street, Security Tower</p>
+                <p>P.O. Box: 456789</p>
+                <p>Phone: +1 (234) 567-8901</p>
+                <p>Email: contact@royaltech.com</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Follow Us</h5>
+                <a href="https://facebook.com" target="_blank" class="text-white me-3">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://twitter.com" target="_blank" class="text-white me-3">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://linkedin.com" target="_blank" class="text-white me-3">
+                    <i class="fab fa-linkedin-in"></i>
+                </a>
+                <a href="https://instagram.com" target="_blank" class="text-white">
+                    <i class="fab fa-instagram"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="text-center py-3 bg-secondary">
+        <p class="mb-0">&copy; RoyalTech Company (U) LTD. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.1.1/js/all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>

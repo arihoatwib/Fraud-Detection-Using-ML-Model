@@ -8,7 +8,8 @@ import os
 auth_bp = Blueprint('auth', __name__)
 
 # Define the database path
-DB_PATH = r'D:\Sastra_MCA\Sem IV\Fraud_Detection_Model\fraud_detection_model\users.db'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "users.db")
 
 # Function to connect to the SQLite database
 def get_db_connection():
@@ -20,15 +21,6 @@ def get_db_connection():
 mail = Mail()
 
 def init_mail(app):
-    app.config.update(
-        MAIL_SERVER='smtp.gmail.com',
-        MAIL_PORT=587,
-        MAIL_USE_TLS=True,
-        MAIL_USE_SSL=False,
-        MAIL_USERNAME=os.getenv('MAIL_USERNAME'),
-        MAIL_PASSWORD=os.getenv('MAIL_PASSWORD'),
-        MAIL_DEFAULT_SENDER=('System Administrator', os.getenv('MAIL_USERNAME'))
-    )
     mail.init_app(app)
 
 @auth_bp.route('/forgot-password', methods=['GET', 'POST'])

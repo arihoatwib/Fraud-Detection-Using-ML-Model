@@ -6,11 +6,12 @@ from wtforms import StringField, PasswordField, SubmitField, SelectField
 from wtforms.validators import DataRequired, Length, Email, EqualTo
 from apscheduler.schedulers.background import BackgroundScheduler
 from logging.handlers import RotatingFileHandler
-from fraud_detection_model.auth import auth_bp
+from fraud_detection_model.auth import auth_bp, mail, init_mail
 from werkzeug.utils import secure_filename
 from flask_socketio import SocketIO, emit
 from flask_mail import Mail, Message
 from flask_wtf import FlaskForm
+from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 from functools import wraps
 import xgboost as xgb
@@ -22,9 +23,12 @@ import logging
 import sqlite3
 import pdfkit
 import joblib
+import json
 import time
 import os
 import io
+
+load_dotenv()
 
 # Load the pre-trained model
 model = joblib.load('model.joblib')
@@ -40,11 +44,16 @@ app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USE_SSL'] = False
 app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
-app.config['MAIL_PASSWORD'] = 'ceso brjn lyjc zaoq'
-app.config['MAIL_DEFAULT_SENDER'] = ('System Administrator', os.getenv('MAIL_USERNAME'))
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = (
+    'System Administrator',
+    os.getenv('MAIL_USERNAME')
+)
 
-# Initialize Flask-Mail
-mail = Mail(app)
+# Initialize shared Flask-Mail instance
+init_mail(app)
+
+# Initialize Flask-SocketIO
 socketio = SocketIO(app)
 
 # Register the authentication blueprint
@@ -56,7 +65,8 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'
 
 # Define the database path
-DB_PATH = r'D:\Sastra_MCA\Sem IV\Fraud_Detection_Model\fraud_detection_model\users.db'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "users.db")
 
 # Define the upload folder for profile pictures
 UPLOAD_FOLDER = 'fraud_detection_model/static/profile_pics'
@@ -226,18 +236,27 @@ def login():
 
     return render_template('login.html', form=form)
 
+# Define the profile pic preprocessor function
+@app.context_processor
+def inject_profile_pic():
+    profile_pic = current_user.profile_pic if current_user.is_authenticated else None
+    return dict(profile_pic=profile_pic)
+
 # Define the upload_profile_pic route
 @app.route('/upload_profile_pic', methods=['POST'])
 @login_required
 def upload_profile_pic():
+    next_url = request.args.get('next') or url_for('index')
+    app.logger.debug(f'Next URL: {next_url}')
+    
     if 'profile_pic' not in request.files:
         flash('No file part')
-        return redirect(url_for('index'))
+        return redirect(next_url)
     
     file = request.files['profile_pic']
     if file.filename == '':
         flash('No selected file')
-        return redirect(url_for('index'))
+        return redirect(next_url)
     
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
@@ -252,10 +271,10 @@ def upload_profile_pic():
         conn.close()
         
         flash('Profile picture updated successfully')
-        return redirect(url_for('index'))
+        return redirect(next_url)
     
     flash('Invalid file format')
-    return redirect(url_for('index'))
+    return redirect(next_url)
 
 # Define the registration route
 @app.route('/register', methods=['GET', 'POST'])
@@ -599,9 +618,17 @@ def admin_dashboard():
     return render_template('admin_dashboard.html')
 
 # Define the payment route
-@app.route('/payment')
+@app.route('/payment', methods=['GET', 'POST'])
 @login_required
 def payment():
+    if request.method == 'POST':
+        form_data = request.form.to_dict()
+        form_data['cartData'] = json.loads(form_data.get('cartData'))
+        # Queue the background job
+        process_payment.delay(form_data, current_user.id)
+
+        flash('Payment submitted. You will receive an email with the status shortly.', 'success')
+        return redirect(url_for('main'))
     return render_template('payment.html')
 
 # Define the predict_payment route
@@ -871,7 +898,13 @@ def update_payment_status():
 @app.route('/save_cart', methods=['POST'])
 def save_cart():
     session['cart'] = request.json
-    return jsonify({'status': 'success'})   
+    return jsonify({'status': 'success'})
+   
+# Define the get cart route
+@app.route('/get_cart', methods=['GET'])
+def get_cart():
+    cart_data = session.get('cart', [])
+    return jsonify({'cart': cart_data}) 
 
 # Define the store_order_data route
 @app.route('/store_order_data', methods=['POST'])

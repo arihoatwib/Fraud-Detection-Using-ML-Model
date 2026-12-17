@@ -1,9 +1,31 @@
-# Cache files
-__pycache__
-.ipynb_checkpoints
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+GitHub_Token.txt
 
-# Dataset
-*.csv
+# Virtual environments
+.venv/
+venv/
 
-# Virtual environment
-myenv
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs
+*.log
+
+# Development folders
+.jupyter/
+.vscode/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Local databases and private uploads
+fraud_detection_model/users.db
+fraud_detection_model/uploads/
+fraud_detection_model/static/profile_pics/Fraud_Detection_Model.code-workspace
+
+/Fraud_Detection_Model.code-workspace
+fraud_detection_model/static/profile_pics/

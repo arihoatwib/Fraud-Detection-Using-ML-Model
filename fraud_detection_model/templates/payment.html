@@ -7,6 +7,8 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="//cdnjs.cloudflare.com/ajax/libs/socket.io/3.1.3/socket.io.min.js"></script>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles_2.css') }}">
+    <script src="{{ url_for('static', filename='js/image_pic.js') }}" defer></script>
     <style>
         body {
             font-family: 'Roboto', Arial, sans-serif;
@@ -57,7 +59,8 @@
 <body>
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <a class="navbar-brand" href="#">RoyalTech Company (U) LTD</a>
+        <a class="navbar-brand" href="#" style="color:#740574;font-family: 'Roboto', Times New Roman, sans-serif;">
+            <img src="{{ url_for('static', filename='images/Tech.jpg') }}" alt="Company Logo" style="height: 40px; margin-right: 40px;">RoyalTech Company (U) LTD</a>
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -85,6 +88,32 @@
         </div>
     </nav>
     
+        <!-- User profile dropdown -->
+    <div class="user-profile">
+        <div class="dropdown">
+        <div class="profile-circle" id="profileCircle" aria-expanded="false">
+            {% if profile_pic %}
+            <img src="{{ url_for('static', filename='profile_pics/' + profile_pic) }}" class="profile-pic rounded-circle" alt="Profile Picture">
+            {% else %}
+            <span class="user-initials">{{ user_initials }}</span>
+            {% endif %}
+        </div>
+        <ul class="dropdown-menu" aria-labelledby="profileCircle">
+            <li class="dropdown-item text-center"><strong>{{ user_name }}</strong></li>
+            <li>
+                <form method="POST" action="{{ url_for('upload_profile_pic', next=request.url) }}" enctype="multipart/form-data" class="p-3">
+                    <input type="file" name="profile_pic" class="form-control mb-3">
+                    <button type="submit" class="btn btn-primary w-100">Upload</button>
+                </form>
+            </li>
+            <li>
+            <a class="dropdown-item text-center" href="{{ url_for('home_page') }}">Home</a>
+            </li>
+            <li><a class="dropdown-item text-center" href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+        </div>
+    </div>
+
     <!-- Main Content Section -->
     <div class="container">
         <h1 class="text-center" style="font-family: 'Roboto', Arial, sans-serif; color: purple">Welcome to the Payment Page</h1>

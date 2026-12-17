@@ -186,6 +186,7 @@ button {
   right: 10px;
   display: inline-block;
 }
+
 /* Add rounded-circle class for circular profile pictures */
 .profile-pic.rounded-circle {
   border-radius: 50%;
@@ -194,6 +195,7 @@ button {
 .profile-circle {
   width: 70px;
   height: 70px;
+  right: 4px;
   border-radius: 50%;
   overflow: hidden;
   cursor: pointer;
@@ -224,8 +226,9 @@ button {
   background-color: white;
   box-shadow: 0 8px 16px rgba(0,0,0,0.2);
   z-index: 1;
+  width: 240px;
   min-width: 150px;
-  max-width: 200px; /* Add a max-width to limit container size */
+  max-width: 240px; /* Add a max-width to limit container size */
   overflow: auto; /* Add overflow to handle excess items */
   padding: 8px 0; /* Adjust padding for better spacing */
 }
