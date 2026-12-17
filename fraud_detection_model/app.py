@@ -54,7 +54,7 @@ app.config['MAIL_DEFAULT_SENDER'] = (
 init_mail(app)
 
 # Initialize Flask-SocketIO
-socketio = SocketIO(app)
+socketio = SocketIO(app, async_mode='threading')
 
 # Register the authentication blueprint
 app.register_blueprint(auth_bp)
