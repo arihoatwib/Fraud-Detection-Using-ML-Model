@@ -45,8 +45,11 @@
                     {% endfor %}
                 </div>
                 <div class="mb-3" id="recaptchaContainer">
-                    <div class="g-recaptcha" data-sitekey="6LfRufQpAAAAAJdGHqV5zTLZ9B_y39HhiRarI08A" data-size="normal"></div>
-                </div>
+					<div class="g-recaptcha"
+						 data-sitekey="{{ config['RECAPTCHA_SITE_KEY'] }}"
+						 data-size="normal">
+					</div>
+				</div>
                 <div>
                     {{ form.submit(class="btn btn-primary w-100") }}
                 </div>

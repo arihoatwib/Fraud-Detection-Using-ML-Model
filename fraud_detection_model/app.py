@@ -46,6 +46,9 @@ print("XGBoost model loaded successfully from:", MODEL_PATH)
 # Initialize the Flask app
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
+# Google reCAPTCHA configuration
+app.config['RECAPTCHA_SITE_KEY'] = os.getenv('RECAPTCHA_SITE_KEY')
+app.config['RECAPTCHA_SECRET_KEY'] = os.getenv('RECAPTCHA_SECRET_KEY')
 PAGE_SIZE = 20  # Number of transactions to fetch per page
 
 # Configure Flask-Mail
@@ -207,6 +210,44 @@ def home_page():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
+        # Verify Google reCAPTCHA v2 response
+        captcha_response = request.form.get('g-recaptcha-response')
+        captcha_secret = app.config.get('RECAPTCHA_SECRET_KEY')
+
+        if not captcha_response:
+            flash('Please complete the reCAPTCHA verification.', 'danger')
+            return render_template('login.html', form=form)
+
+        if not captcha_secret:
+            app.logger.error('RECAPTCHA_SECRET_KEY is not configured.')
+            flash('CAPTCHA verification is temporarily unavailable.', 'danger')
+            return render_template('login.html', form=form)
+
+        try:
+            captcha_verification = requests.post(
+                'https://www.google.com/recaptcha/api/siteverify',
+                data={
+                    'secret': captcha_secret,
+                    'response': captcha_response,
+                    'remoteip': request.remote_addr
+                },
+                timeout=10
+            )
+
+            captcha_result = captcha_verification.json()
+
+            if not captcha_result.get('success'):
+                app.logger.warning(
+                    'reCAPTCHA verification failed: %s',
+                    captcha_result.get('error-codes', [])
+                )
+                flash('reCAPTCHA verification failed. Please try again.', 'danger')
+                return render_template('login.html', form=form)
+
+        except requests.RequestException:
+            app.logger.exception('Could not communicate with Google reCAPTCHA.')
+            flash('Unable to verify CAPTCHA. Please try again.', 'danger')
+            return render_template('login.html', form=form)
         username = form.username.data
         password = form.password.data
         
