@@ -23,15 +23,25 @@ import logging
 import sqlite3
 import pdfkit
 import joblib
+from xgboost import XGBClassifier
 import json
 import time
 import os
 import io
+from playwright.sync_api import sync_playwright
 
 load_dotenv()
 
 # Load the pre-trained model
-model = joblib.load('model.joblib')
+# Load the Python 3.14-compatible XGBoost model
+MODEL_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'model_compatible.json')
+
+model = XGBClassifier()
+model.load_model(MODEL_PATH)
+
+print("XGBoost model loaded successfully from:", MODEL_PATH)
 
 # Initialize the Flask app
 app = Flask(__name__)
@@ -517,49 +527,150 @@ def get_dashboard_data():
         print(f"Error fetching dashboard data: {e}")
         return jsonify({"error": "An unexpected error occurred."}), 500
 
-# Define the download report route
-@app.route('/download_report', methods=['GET'])
-def download_report():
+# Define the download report route. Generate a complete dashboard PDF using Playwright
+
+def generate_dashboard_pdf(dashboard_url, filename, chart_ids):
+    browser = None
+    context = None
+
     try:
-        rendered_html = render_template('dashboard.html')
-        # Extract only the printable content
-        soup = BeautifulSoup(rendered_html, 'html.parser')
-        printable_content = soup.find(id='printable-content')
-
-        if printable_content is None:
-            raise ValueError("Printable content not found in the HTML template.")
-
-        # Convert the printable content to a string
-        printable_html = str(printable_content)
-
-        path_to_wkhtmltopdf = r'D:\Program Files\Wkhtmltopdf\bin\wkhtmltopdf.exe'
-        config = pdfkit.configuration(wkhtmltopdf=path_to_wkhtmltopdf)
-
-        options = {
-            'no-outline': None,
-            'disable-smart-shrinking': None,
-            'quiet': ''
-        }
-
-        # Generate PDF
-        pdf = pdfkit.from_string(printable_html, False, configuration=config, options=options)
-
-        response = send_file(
-            io.BytesIO(pdf),
-            download_name='report.pdf',
-            as_attachment=True
+        session_cookie_name = app.config.get(
+            'SESSION_COOKIE_NAME', 'session'
         )
-        return response
+        session_cookie_value = request.cookies.get(session_cookie_name)
 
-    except ValueError as ve:
-        print(f"ValueError: {ve}")
-        return jsonify({"error": str(ve)}), 400
-    except IOError as ioe:
-        print(f"I/O Error during PDF generation: {ioe}")
-        return jsonify({"error": "PDF generation error occurred."}), 500
+        if not session_cookie_value:
+            return jsonify({
+                'error': 'Your login session has expired. Please log in again.'
+            }), 401
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                headless=True,
+                args=[
+                    '--no-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu'
+                ]
+            )
+
+            context = browser.new_context()
+
+            # Transfer the logged-in user's Flask session to Chromium.
+            context.add_cookies([{
+                'name': session_cookie_name,
+                'value': session_cookie_value,
+                'url': request.host_url.rstrip('/') + '/',
+                'httpOnly': True,
+                'secure': request.is_secure,
+                'sameSite': 'Lax'
+            }])
+
+            page = context.new_page()
+
+            # Capture JavaScript errors without preventing PDF generation.
+            page.on(
+                "pageerror",
+                lambda error: app.logger.error(
+                    "PDF browser JavaScript error: %s", error
+                )
+            )
+
+            page.on(
+                "console",
+                lambda message: app.logger.error(
+                    "PDF browser console error: %s", message.text
+                ) if message.type == "error" else None
+            )
+
+            # Open the actual dashboard.
+            page.goto(
+                dashboard_url,
+                wait_until='domcontentloaded',
+                timeout=60000
+            )
+
+            # Allow dashboard content, tables and charts to load.
+            # Preserve the dashboard's normal screen appearance.
+            page.emulate_media(media='screen')
+
+            # Allow dashboard content to finish rendering.
+            page.wait_for_timeout(8000)
+
+            # Expand the page to accommodate the full dashboard.
+            page.evaluate("""
+                () => {
+                    document.body.style.height = 'auto';
+                    document.body.style.minHeight = '0';
+                    document.body.style.overflow = 'visible';
+
+                    document.documentElement.style.height = 'auto';
+                    document.documentElement.style.overflow = 'visible';
+
+                    document.querySelectorAll('*').forEach(element => {
+                        const style = window.getComputedStyle(element);
+
+                        if (
+                            style.overflow === 'hidden' ||
+                            style.overflowY === 'auto' ||
+                            style.overflowY === 'scroll'
+                        ) {
+                            element.style.overflow = 'visible';
+                            element.style.maxHeight = 'none';
+                            element.style.height = 'auto';
+                        }
+                    });
+                }
+            """)
+
+            # Allow the expanded dashboard to settle.
+            page.wait_for_timeout(2000)
+
+            # Generate a multi-page PDF containing the full dashboard.
+            pdf_bytes = page.pdf(
+                format='A4',
+                landscape=True,
+                print_background=True,
+                prefer_css_page_size=False,
+                display_header_footer=False,
+                scale=0.85,
+                margin={
+                    'top': '10mm',
+                    'bottom': '10mm',
+                    'left': '10mm',
+                    'right': '10mm'
+                }
+            )
+
+            return send_file(
+                io.BytesIO(pdf_bytes),
+                mimetype='application/pdf',
+                download_name=filename,
+                as_attachment=True
+            )
+
     except Exception as e:
-        print(f"Error during PDF generation: {e}")
-        return jsonify({"error": "An unexpected error occurred."}), 500
+        app.logger.exception(
+            'Dashboard PDF generation failed: %s', e
+        )
+
+        return jsonify({
+            'error': 'Unable to generate the dashboard PDF.',
+            'details': str(e)
+        }), 500
+
+    finally:
+        if context is not None:
+            try:
+                context.close()
+            except Exception:
+                pass
+
+        if browser is not None:
+            try:
+                browser.close()
+            except Exception:
+                pass
 
 # Define the admin_required decorator
 def admin_required(f):
@@ -603,6 +714,38 @@ def dash_board():
     if current_user.role == 'admin':
         return render_template('dash_board.html')
     return 'Access denied', 403
+
+# Download the Dashboard report (dashboard.html)
+@app.route('/download_report', methods=['GET'])
+@login_required
+@admin_required
+def download_report():
+    return generate_dashboard_pdf(
+        dashboard_url=url_for('dashboard', _external=True),
+        filename='dashboard_report.pdf',
+        chart_ids=[
+            'fraudChart',
+            'typeChart',
+            'typeFraudChart'
+        ]
+    )
+
+
+# Download the Fraud Analysis Dashboard report (dash_board.html)
+@app.route('/download_fraud_analysis_report', methods=['GET'])
+@login_required
+@admin_required
+def download_fraud_analysis_report():
+    return generate_dashboard_pdf(
+        dashboard_url=url_for('dash_board', _external=True),
+        filename='fraud_analysis_report.pdf',
+        chart_ids=[
+            'dailyChart',
+            'weeklyChart',
+            'monthlyChart',
+            'statusChart'
+        ]
+    )
 
 # Define the error handler
 @app.errorhandler(401)
